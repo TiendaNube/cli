@@ -356,6 +356,16 @@ describe("AuthLoginCommand", () => {
 		);
 	});
 
+	it("opens the system default browser without launching Puppeteer when --default-browser is given", async () => {
+		await parseWithTail(program(), ["auth", "login", "--default-browser"]);
+		const expectedAuthorize = new URL(DEFAULT_THEME_AUTHORIZE_URL);
+		expectedAuthorize.searchParams.set("region", "latam");
+		expect(authCmdMocks.puppeteerLaunch).not.toHaveBeenCalled();
+		expect(authCmdMocks.openSystemBrowser).toHaveBeenCalledWith(
+			expectedAuthorize.toString(),
+		);
+	});
+
 	it("rejects an invalid --alias before opening anything", async () => {
 		await parseWithTail(program(), ["auth", "login", "--alias", "Not Valid"]);
 		expect(authCmdMocks.error).toHaveBeenCalledWith(

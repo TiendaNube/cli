@@ -22,10 +22,9 @@ Public API push, and no theme id: FTP resolves to the store's published theme.
 
 Two costs to know before you touch a classic theme, both from that skill:
 
-- **Opening FTP freezes the theme.** Once FTP is enabled for a theme — from the
-  store admin, under Design → code editor — it stops receiving the platform's
-  automatic fixes and improvements, and each one has to be applied by hand from
-  then on.
+- **FTP freezes the theme.** While FTP is enabled, the theme does not receive the
+  platform's automatic fixes and improvements; each one has to be applied by hand.
+  Only stores that already have FTP enabled can use it.
 - **The local copy is the only copy.** Nothing in the platform or the CLI keeps a
   backup, a revert or a version history of a classic theme, and a push overwrites
   the remote and deletes files missing locally. So pull first and commit that pull

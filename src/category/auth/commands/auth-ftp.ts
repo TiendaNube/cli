@@ -84,7 +84,7 @@ export class AuthFtpCommand {
 			throw new CliError(
 				withNextSteps(
 					`Could not connect to the FTP server with these details (${ftpTestResult.errorMessage}). Nothing was saved.`,
-					"Check the server, username and password in your store admin, under Design → code editor → FTP, then try again.",
+					"Check the server, username and password shown in your store admin under Design → code editor → FTP, then try again.",
 				),
 			);
 		}
