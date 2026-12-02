@@ -1,118 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { THEME_API_ERROR_DETAIL_MAX_CHARS } from "./theme-api-constants";
-import {
-	ThemeApiError,
-	extractThemeApiCodeAndMessage,
-} from "./theme-api-error";
-
-describe("extractThemeApiCodeAndMessage", () => {
-	it("extracts both code and message from the new API shape", () => {
-		const result = extractThemeApiCodeAndMessage(
-			{ message: "No file at path.", code: "NOT_FOUND", status: 404 },
-			'{"message":"No file at path.","code":"NOT_FOUND","status":404}',
-			"application/json",
-		);
-		expect(result).toEqual({
-			code: "NOT_FOUND",
-			message: "No file at path.",
-		});
-	});
-
-	it("returns code without message when only code is present", () => {
-		const result = extractThemeApiCodeAndMessage(
-			{ code: "INTERNAL_ERROR" },
-			'{"code":"INTERNAL_ERROR"}',
-			"application/json",
-		);
-		expect(result.code).toBe("INTERNAL_ERROR");
-		expect(result.message).toBe("(no message)");
-	});
-
-	it("falls back to `error` field when `message` is missing", () => {
-		const result = extractThemeApiCodeAndMessage(
-			{ error: "Legacy error text" },
-			'{"error":"Legacy error text"}',
-			"application/json",
-		);
-		expect(result).toEqual({ code: null, message: "Legacy error text" });
-	});
-
-	it("prefers `message` over `error` when both are present", () => {
-		const result = extractThemeApiCodeAndMessage(
-			{ message: "primary", error: "secondary" },
-			"",
-			"application/json",
-		);
-		expect(result.message).toBe("primary");
-	});
-
-	it("returns null code when the body has no `code` field", () => {
-		const result = extractThemeApiCodeAndMessage(
-			{ message: "Plain failure" },
-			"",
-			"application/json",
-		);
-		expect(result.code).toBeNull();
-	});
-
-	it("flags HTML responses as proxy/CDN errors", () => {
-		const html = "<!doctype html><html><body>502 Bad Gateway</body></html>";
-		const result = extractThemeApiCodeAndMessage(html, html, "text/html");
-		expect(result.code).toBeNull();
-		expect(result.message).toMatch(/HTML or non-API content/);
-	});
-
-	it("detects HTML by leading tag even without text/html content type", () => {
-		const html = "<html><body>oops</body></html>";
-		const result = extractThemeApiCodeAndMessage(html, html, null);
-		expect(result.message).toMatch(/HTML or non-API content/);
-	});
-
-	it("returns 'Empty response body.' for an empty payload", () => {
-		const result = extractThemeApiCodeAndMessage(null, "", null);
-		expect(result).toEqual({ code: null, message: "Empty response body." });
-	});
-
-	it("falls back to sanitized plain text when body is not a JSON object", () => {
-		const text = "raw\u0007error\u0000body";
-		const result = extractThemeApiCodeAndMessage(text, text, "text/plain");
-		expect(result.code).toBeNull();
-		expect(result.message).toBe("raw error body");
-	});
-
-	it("collapses whitespace and strips control characters from messages", () => {
-		const dirty = "line1\nline2\tline3\u0001end";
-		const result = extractThemeApiCodeAndMessage(
-			{ message: dirty },
-			"",
-			"application/json",
-		);
-		expect(result.message).toBe("line1 line2 line3 end");
-	});
-
-	it("truncates messages longer than the max length", () => {
-		const big = "x".repeat(THEME_API_ERROR_DETAIL_MAX_CHARS + 50);
-		const result = extractThemeApiCodeAndMessage(
-			{ message: big },
-			"",
-			"application/json",
-		);
-		expect(result.message.endsWith("… [truncated]")).toBe(true);
-		expect(result.message.length).toBeLessThanOrEqual(
-			THEME_API_ERROR_DETAIL_MAX_CHARS + " … [truncated]".length,
-		);
-	});
-
-	it("ignores arrays at the top level (treats them as opaque bodies)", () => {
-		const result = extractThemeApiCodeAndMessage(
-			[{ message: "ignored" }],
-			'[{"message":"ignored"}]',
-			"application/json",
-		);
-		expect(result.code).toBeNull();
-		expect(result.message).toContain("ignored");
-	});
-});
+import { PublicApiError } from "../../../api/public-api-error";
+import { ThemeApiError } from "./theme-api-error";
 
 describe("ThemeApiError", () => {
 	it("formats .message as '{operation} failed (HTTP {status}): {detail}'", () => {
@@ -181,7 +69,7 @@ describe("ThemeApiError", () => {
 		expect(err.apiMessage).toBe("x");
 		expect(err.body).toBe(body);
 		expect(err.name).toBe("ThemeApiError");
-		expect(err).toBeInstanceOf(Error);
+		expect(err).toBeInstanceOf(PublicApiError);
 	});
 
 	it("renders the hint for THEME_NOT_SECTIONABLE regardless of HTTP verb", () => {
@@ -232,6 +120,22 @@ describe("ThemeApiError file path", () => {
 		});
 		expect(err.message).toBe(
 			"PUT theme file snippets/a.tpl failed (HTTP 400): Twig syntax error: x (line 1).",
+		);
+	});
+});
+
+describe("ThemeApiError next step", () => {
+	it("appends the repair line after the hint", () => {
+		const err = new ThemeApiError({
+			operation: "List installations",
+			status: 401,
+			code: null,
+			apiMessage: "Unauthorized",
+			body: null,
+			nextStep: "Run 'nuvemshop auth login'.",
+		});
+		expect(err.message).toBe(
+			"List installations failed (HTTP 401): Unauthorized\n  → Run 'nuvemshop auth login'.",
 		);
 	});
 });

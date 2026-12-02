@@ -63,9 +63,9 @@ Three things follow, and all three matter before you push:
   proposing one.
 - **A classic theme that is not published cannot be synced with these commands at
   all.** There is no way to reach it. Say that plainly rather than proposing a way
-  around it — publishing it would technically expose it over FTP, but it would
-  also change the live storefront and cut off the theme published before, so it is
-  not a workaround, it is a bigger change than the one being asked for.
+  around it — publishing it would change the live storefront and close FTP for the
+  store for good, so it is not a workaround, it is a bigger change than the one
+  being asked for.
 - **If the published theme changes, the connection dies.** See
   "When the store's published theme changes" below.
 
@@ -77,8 +77,8 @@ will make things worse.** There is no copy to work on: the credentials resolve t
 the published theme, so every FTP edit lands in production by construction.
 
 **Do not publish another theme in order to get a working copy.** It is not a safety
-measure — it changes what shoppers see, and it closes the FTP access for the theme
-that was published before, which is the very thing you were trying to protect. If
+measure — it changes what shoppers see, and it closes FTP for the store
+permanently, which is the very thing you were trying to protect. If
 the user wants a classic theme that is not published, the honest answer is that
 these commands cannot reach it, not a workaround.
 
@@ -97,19 +97,20 @@ push rather than after:
 It is the opposite trade from everything above, so do not reach for it thinking it
 is the safer option — it is the least reviewed way to write to a live storefront.
 
-## Opening FTP freezes the theme
+## FTP freezes the theme
 
-FTP is enabled per theme from the store admin, under **Design → code editor**.
-Before asking the user to do that, tell them what it costs:
+Only stores that already have FTP enabled can use it; stores can no longer open
+it. Do not advise the user to enable it, and if the store has no FTP, say so
+plainly and do not propose a way around it.
 
-**From the moment FTP is enabled, that theme stops receiving the platform's
-automatic fixes and improvements.** Anything the platform would have shipped to it
-from then on has to be applied by hand instead. It is the same trade as forking a
-sections-based theme — the theme's maintenance becomes the store's.
+Tell the user what FTP costs:
 
-Relay this before the switch is flipped, not after. How to close FTP again, and
-whether closing it resumes the automatic fixes, is not documented — so do not tell
-the user it can be undone.
+**While FTP is enabled, that theme does not receive the platform's automatic fixes
+and improvements.** Each one has to be applied by hand instead. It is the same
+trade as forking a sections-based theme — the theme's maintenance is the store's.
+
+How to close FTP again, and whether closing it resumes the automatic fixes, is not
+documented — so do not tell the user it can be undone.
 
 ## Version control is the only rollback
 
@@ -303,21 +304,18 @@ number, and do not start fixing on your own initiative — see
 
 ## When the store's published theme changes
 
-FTP access belongs to the published theme. If a different theme gets published —
-with `nuvemshop theme publish`, or by someone switching themes in the store's
-admin panel — the FTP account for the previous theme stops working. Pulls, pushes
-and a running `theme ftp watch` all begin failing with login or connection errors.
+Publishing a different theme — with `nuvemshop theme publish`, or by someone
+switching themes in the store's admin panel — closes FTP for the store, and stores
+can no longer open it again. Pulls, pushes and a running `theme ftp watch` all
+begin failing with login or connection errors.
 
 The error text will not say this. It arrives as a raw FTP message such as
 `530 Login incorrect`, or a closed-connection error, so treat an FTP failure in a
 workspace that used to work as a likely theme swap.
 
-It is not a typo and not a transient fault, so **do not retry**. Tell the user to:
-
-1. Open the store's admin panel and get the FTP credentials for the theme that is
-   published now.
-2. Re-run `nuvemshop auth ftp --alias <alias>` in their terminal with those
-   credentials, using the alias `nuvemshop auth list` shows for this folder.
+It is not a typo and not a transient fault, so **do not retry**, and do not
+suggest new credentials or another `nuvemshop auth ftp`. Tell the user plainly
+that FTP has closed for the store and cannot be opened again.
 
 The stored FTP credentials are dead and cannot be repaired — and as always, do not
 read or edit `.nuvem` or `credentials.json` to investigate.

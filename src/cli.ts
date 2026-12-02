@@ -3,6 +3,8 @@ import updateNotifier from "update-notifier";
 import packageJson from "../package.json" with { type: "json" };
 import { AuthCommands } from "./category/auth/auth";
 import { NubesdkCommands } from "./category/nubesdk/nubesdk";
+import { PageCommands } from "./category/page/page-commands";
+import { PostCommands } from "./category/post/post-commands";
 import { SkillsCommands } from "./category/skills/skills";
 import { skillsHelpFooter } from "./category/skills/skills-help";
 import { ThemeCommands } from "./category/theme/theme-commands";
@@ -30,6 +32,8 @@ program.addHelpText("after", () => skillsHelpFooter());
 // new NubesdkCommands().Bind(program);
 new AuthCommands().Bind(program);
 new ThemeCommands().Bind(program);
+new PageCommands().Bind(program);
+new PostCommands().Bind(program);
 new SkillsCommands().Bind(program);
 new TelemetryCommands().Bind(program);
 

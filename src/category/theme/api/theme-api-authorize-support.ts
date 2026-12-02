@@ -1,9 +1,9 @@
 import packageJson from "../../../../package.json" with { type: "json" };
+import { normalizeApiBaseUrl } from "../../../api/public-api-client";
 import {
-	THEME_API_REQUEST_TIMEOUT_MS,
-	THEME_API_STORE_RESOURCE_VERSION,
-	normalizeApiBaseUrl,
-} from "./theme-api-constants";
+	PUBLIC_API_REQUEST_TIMEOUT_MS,
+	PUBLIC_API_VERSION,
+} from "../../../api/public-api-constants";
 
 export type CliAuthTokenPayload = {
 	storeId: string;
@@ -149,7 +149,7 @@ export function decodeCliThemeAuthToken(
 
 function publicApiStoreUrl(apiBaseUrl: string, storeId: string): string {
 	const base = normalizeApiBaseUrl(apiBaseUrl);
-	return `${base}/${THEME_API_STORE_RESOURCE_VERSION}/${storeId}/store`;
+	return `${base}/${PUBLIC_API_VERSION}/${storeId}/store`;
 }
 
 export async function fetchStorefrontUrlFromPublicApi(options: {
@@ -164,7 +164,7 @@ export async function fetchStorefrontUrlFromPublicApi(options: {
 	const controller = new AbortController();
 	const timeoutId = setTimeout(() => {
 		controller.abort();
-	}, THEME_API_REQUEST_TIMEOUT_MS);
+	}, PUBLIC_API_REQUEST_TIMEOUT_MS);
 
 	try {
 		const headers = new Headers({
@@ -232,7 +232,7 @@ export async function fetchStorefrontUrlFromPublicApi(options: {
 		if (err instanceof DOMException && err.name === "AbortError") {
 			return {
 				ok: false,
-				message: `Request to Public API timed out after ${THEME_API_REQUEST_TIMEOUT_MS}ms.`,
+				message: `Request to Public API timed out after ${PUBLIC_API_REQUEST_TIMEOUT_MS}ms.`,
 			};
 		}
 		const msg = err instanceof Error ? err.message : String(err);

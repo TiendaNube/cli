@@ -17,6 +17,8 @@ Both `nuvemshop` and `tiendanube` run the same CLI. Examples below use `nuvemsho
   - [End-to-end example: FTP workflow](#end-to-end-example-ftp-workflow)
   - [Theme, Fork (Public API)](#theme-fork-public-api)
   - [End-to-end example: Fork workflow](#end-to-end-example-fork-workflow)
+  - [Pages (Public API)](#pages-public-api)
+  - [Blog posts (Public API)](#blog-posts-public-api)
   - [Skills](#skills)
 - [Agent Skills](#agent-skills)
 - [OS compatibility](#os-compatibility)
@@ -87,7 +89,7 @@ Credentials belong to your user on this machine, not to a folder. Each store get
 | `auth list` | List stored credentials and check that each one still works |
 | `auth remove` | Delete a stored credential |
 
-**Picking a credential.** Every theme command accepts **`--alias <alias>`** to use a stored credential for that run, whichever folder you are in. Without it, the CLI uses, in order: `--token` (Public API commands only; nothing is read or saved), `--alias`, the `NUVEMSHOP_CLI_ALIAS` (or `TIENDANUBE_CLI_ALIAS`) environment variable, the alias the folder is linked to, a credential stored inside `.nuvem` by an older CLI version, and finally the **default credential**. The first credential you store becomes the default, and `auth default` changes it; it is used only in a folder that names no credential of its own, and it never writes a `.nuvem` there. Passing `--token` together with `--alias` is an error — pass only one; `--token` with the environment variable set is fine, and `--token` wins. When the store or the FTP server refuses a stored credential, the error names its alias and the command that signs in again.
+**Picking a credential.** Every theme, page and post command accepts **`--alias <alias>`** to use a stored credential for that run, whichever folder you are in. Without it, the CLI uses, in order: `--token` (Public API commands only; nothing is read or saved), `--alias`, the `NUVEMSHOP_CLI_ALIAS` (or `TIENDANUBE_CLI_ALIAS`) environment variable, the alias the folder is linked to, a credential stored inside `.nuvem` by an older CLI version, and finally the **default credential**. The first credential you store becomes the default, and `auth default` changes it; it is used only in a folder that names no credential of its own, and it never writes a `.nuvem` there. Passing `--token` together with `--alias` is an error — pass only one; `--token` with the environment variable set is fine, and `--token` wins. When the store or the FTP server refuses a stored credential, the error names its alias and the command that signs in again.
 
 **Where it lives.** One file per user, next to the [usage data setting](#anonymous-usage-data), written with permissions for your user only:
 
@@ -479,6 +481,142 @@ nuvemshop theme publish -y
 ```
 
 For CI or scripts, swap step 1 for `nuvemshop auth login --token "<token>"` to skip the browser entirely, or pass `--token "<token>"` to each command so nothing is stored on the runner.
+
+### Pages (Public API)
+
+Manage the store's content pages. They are store content, not theme files, so they work with any theme.
+
+| Command | Description |
+|---------|-------------|
+| `page list` | List the store's pages |
+| `page get` | Print a page as JSON, in the shape `page update` accepts |
+| `page create` | Create a page |
+| `page update` | Replace a page with a new body |
+| `page delete` | Permanently delete a page |
+
+Credentials come from [`auth login`](#auth-login). Every command below also accepts **`--alias <alias>`** and **`--token <token>`**, like the theme commands, plus **`--json`** and **`-v`**. Bodies passed to `--data` can be inline JSON, a file (`@page.json`) or stdin (`-`).
+
+The body wraps the content under `page.i18n.<locale>`, with locale keys in the `<lang>_<REGION>` form (`pt_BR`, `es_AR`). Publication is the `publish` field of that body; there is no separate publish command.
+
+```json
+{ "page": { "publish": true, "i18n": { "pt_BR": {
+  "title": "Sobre nós", "content": "<p>...</p>",
+  "seo_handle": "sobre-nos", "seo_title": "Sobre", "seo_description": "..." } } } }
+```
+
+#### `page list`
+
+**Default:** up to 20 pages, one line each (`id`, `published` or `draft`, name), the store's total, and the next `--page` when there are more.
+
+**Optional:** `--page <n>` (pagination), `--json` (full API JSON).
+
+```bash
+nuvemshop page list --page 2
+```
+
+#### `page get`
+
+**Required:** `--page-id`.
+
+**Default:** the page converted to the body `page update` accepts, so `page get > page.json`, an edit, and `page update --data @page.json` round-trip. The conversion reads the store's country to build the locale key, so it only handles a page in a single language; a page in more than one language is refused, and `--raw` gives its content to write the body by hand.
+
+**Optional:** `--raw` (the API response untouched, which has a different shape).
+
+```bash
+nuvemshop page get --page-id 105034 > page.json
+```
+
+#### `page create`
+
+**Required:** `--data` (the body, sent as-is).
+
+**Optional:** `--json` (the created page).
+
+```bash
+nuvemshop page create --data @page.json
+```
+
+#### `page update`
+
+**Required:** `--page-id`, `--data`.
+
+This is a **full replace**: a localized field missing from the body is removed from the page. Start from `page get`.
+
+```bash
+nuvemshop page update --page-id 105034 --data @page.json
+```
+
+#### `page delete`
+
+**Required:** `--page-id`. Asks for confirmation; **`-y`** skips it, and a run without a terminal needs it.
+
+```bash
+nuvemshop page delete --page-id 105034 -y
+```
+
+### Blog posts (Public API)
+
+Manage the posts of the store's blog. A store has a single blog, which every command finds on its own; **`--blog-id`** overrides it.
+
+The storefront shows a post's author as the client that last created or updated it, so a post written with these commands reads "by cli/<version>". The API ignores an author in `--metadata`.
+
+| Command | Description |
+|---------|-------------|
+| `post list` | List blog posts |
+| `post get` | Print a post as JSON |
+| `post create` | Create a post |
+| `post update` | Update a post |
+| `post publish` | Publish a post |
+| `post unpublish` | Unpublish a post |
+| `post delete` | Permanently delete a post |
+
+The flags of the [Pages](#pages-public-api) section apply here too. `--metadata` and `--content` accept inline text, a file (`@post.html`) or stdin (`-`).
+
+`--metadata` is a JSON object with a non-empty `language`, plus optional `title`, `summary`, `seo_title`, `seo_description` and `handle`:
+
+```json
+{ "language": "pt-BR", "title": "Novidades", "handle": "novidades", "summary": "..." }
+```
+
+#### `post list`
+
+**Default:** one line per post (`post_id`, `published` or `draft`, title) and a total.
+
+**Optional:** `--page <n>` (pagination), `--json`.
+
+#### `post get`
+
+**Required:** `--post-id`.
+
+#### `post create`
+
+**Required:** `--metadata`.
+
+**Optional:** `--content <html>`, `--published` (publish right away), `--thumbnail <url>` (cover image), `--json`.
+
+```bash
+nuvemshop post create --metadata @meta.json --content @post.html --published
+```
+
+#### `post update`
+
+**Required:** `--post-id`, `--metadata`.
+
+**Optional:** `--content`, `--published`, `--thumbnail`, `--json`.
+
+This is a **full replace**: a field left out is cleared. `--metadata` alone empties the post's content and summary, and the handle is rebuilt from the title. Start from `post get` and pass every field again.
+
+#### `post publish` / `post unpublish`
+
+**Required:** `--post-id`.
+
+```bash
+nuvemshop post publish --post-id "019a0baf-d644-755c-aa03-843c92af7047"
+```
+
+#### `post delete`
+
+**Required:** `--post-id`. Asks for confirmation; **`-y`** skips it, and a run without a terminal needs it.
 
 ### Skills
 

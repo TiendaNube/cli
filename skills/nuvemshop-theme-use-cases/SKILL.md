@@ -40,7 +40,8 @@ there is nothing to push at all:
 | a section moved, added or removed on a page | `templates/*.json` (Ipanema) | push, no fork needed |
 | new markup or behaviour in a component | section/block/snippet code | needs a fork — state the cost first |
 | anything at all on a classic theme | `.tpl` files over FTP | production, directly |
-| a product, price, page or order changed | the store's catalog | not theme work |
+| a product, price or order changed | the store's catalog | not theme work |
+| a content page or a blog post | store content, not the theme | `page` / `post` commands — no theme push |
 | the store to feel faster, or "is this slower now?" | whatever the change touched | measure it — see "Measuring what a change cost" |
 | a newer version of the base theme | the theme's version, not its files | `theme update` — sections-based only |
 
@@ -60,8 +61,10 @@ Recognising these saves the user from a deploy they did not need:
 - **Loose CSS or JavaScript.** The admin has a field for custom CSS. Reaching for
   a theme file for a few rules means the change now belongs to the theme's release
   cycle instead of to the merchant.
-- **Catalog and content.** Products, prices, categories, pages, orders and
-  customers are not in the theme. A theme change cannot fix "the price is wrong".
+- **Catalog.** Products, prices, categories, orders and customers are not in the
+  theme. A theme change cannot fix "the price is wrong". Content pages and blog
+  posts are not in the theme either, but the CLI manages them directly: `page`
+  and `post`, with no clone, pull or push.
 - **A different theme entirely.** Choosing or installing another theme from the
   catalog happens in the admin, not here.
 
@@ -173,16 +176,14 @@ not promise it anywhere else.
 There is no copy to work on: FTP resolves to the published theme, so every change
 lands in production. That is the workflow, not a mistake to route around.
 
-**Before asking the user to open FTP, tell them what it costs.** Opening FTP
-freezes that theme: from then on it stops receiving the platform's automatic fixes
-and improvements, and each one has to be applied by hand. It is a one-way decision
-of the same weight as forking. If the theme already has FTP open, that cost is
-already paid and there is nothing to decide.
+**This only works for stores that already have FTP enabled.** Stores can no longer
+open it, so if the store has none, say so and do not propose a way around it. What
+FTP costs the theme is in `nuvemshop-theme-ftp-workflow`.
 
 Then:
 
-1. The user opens FTP in the store admin, under Design → code editor, and runs
-   `nuvemshop auth ftp` in their terminal. Credentials never come to you.
+1. The user takes the FTP details from the store admin, under Design → code editor,
+   and runs `nuvemshop auth ftp` in their terminal. Credentials never come to you.
 2. `nuvemshop theme ftp pull`, then **commit the result to version control before
    editing anything**. This is the only thing that will let you undo a mistake —
    see below.
@@ -215,9 +216,9 @@ What can be done, in order:
 ### "I want to work on a classic theme that is not the live one"
 
 These commands cannot reach it — FTP has no theme id and resolves to the published
-theme. Publishing the other theme would technically expose it, but that changes
-the storefront and cuts FTP access on the theme that was published before, so it
-is a much larger change than the one being asked for. Say the limitation.
+theme. Publishing the other theme does not help: it changes the storefront and
+closes FTP for the store, and FTP does not come back after that, so it is a much
+larger change than the one being asked for. Say the limitation.
 
 ## Both families
 

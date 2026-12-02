@@ -298,11 +298,10 @@ nuvemshop theme publish --theme-id <id>
 That makes the theme live for shoppers. It asks for confirmation, and it takes the
 theme id explicitly rather than defaulting to a guess.
 
-It has one side effect that is easy to miss: FTP access belongs to whichever theme
-is published, so publishing a different one cuts off anybody working over FTP on
-the theme that was published before. They will need fresh FTP credentials from the
-admin panel and a re-run of `nuvemshop auth ftp`. Mention it if the store
-has a classic theme in play.
+It has one side effect that is easy to miss: publishing a different theme closes
+FTP for the store, and stores can no longer open it again, so anybody working over
+FTP on the theme that was published before loses that access for good. If the
+store has a classic theme in play over FTP, warn the user before the publish.
 
 ## Commands that do not belong in a tool call
 

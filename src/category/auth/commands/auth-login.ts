@@ -1,5 +1,6 @@
-import type { Command } from "commander";
+import { type Command, Option } from "commander";
 import puppeteer, { type Browser } from "puppeteer";
+import { normalizeApiBaseUrl } from "../../../api/public-api-client";
 import { CliError, runAction } from "../../../cli-action";
 import { getCliExecutableName } from "../../../cli-executable-name";
 import { CliInteraction } from "../../../cli-interaction";
@@ -18,7 +19,6 @@ import {
 import { ThemeApiClient } from "../../theme/api/theme-api-client";
 import {
 	DEFAULT_THEME_AUTHORIZE_URL,
-	normalizeApiBaseUrl,
 	resolveThemeApiBaseUrl,
 } from "../../theme/api/theme-api-constants";
 import { resolveExtraHeadersFromCli } from "../../theme/api/theme-api-extra-headers";
@@ -41,6 +41,7 @@ type LoginOptions = {
 	apiUrl?: string;
 	header?: string[];
 	token?: string;
+	defaultBrowser?: boolean;
 	v?: boolean;
 };
 
@@ -142,7 +143,9 @@ export class AuthLoginCommand {
 		const url = authorizeUrlWithCliRegion(resolved);
 		this.logger.Log(`Opening browser: ${url}`);
 
-		const puppeteerBrowser = await this.RunAuthorizeBrowserSetup(url);
+		const puppeteerBrowser = options.defaultBrowser
+			? null
+			: await this.RunAuthorizeBrowserSetup(url);
 		if (!puppeteerBrowser) {
 			openSystemBrowser(url);
 		}
@@ -374,6 +377,12 @@ export class AuthLoginCommand {
 				"Token obtained from the authorize page, instead of opening a browser",
 			)
 			.addOption(noLinkOption())
+			.addOption(
+				new Option(
+					"--default-browser",
+					"Open the authorize page in the system default browser instead of a bundled Chrome",
+				).hideHelp(),
+			)
 			.option("-v", "Verbose HTTP logging", false);
 		addHiddenThemeAuthorizeUrlOption(loginCmd);
 		addHiddenThemeApiUrlOption(loginCmd);

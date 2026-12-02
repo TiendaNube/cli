@@ -60,3 +60,33 @@ describe("--alias coverage", () => {
 		},
 	);
 });
+
+describe("--alias coverage on content commands", () => {
+	const files = ["page", "post"].flatMap((group) =>
+		commandFiles(path.join(CATEGORY_DIR, group)),
+	);
+
+	it("finds every page and post command", () => {
+		// 5 page verbs + 6 post files (publish and unpublish share one class).
+		expect(files).toHaveLength(11);
+	});
+
+	it.each(files.map((file) => [path.relative(CATEGORY_DIR, file), file]))(
+		"%s registers the shared options and resolves through them",
+		(_name, file) => {
+			const source = fs.readFileSync(file, "utf8");
+			expect(source).toContain("addContentCommonOptions(");
+			expect(source).toContain("resolveContentClientOptions(");
+		},
+	);
+
+	it("the shared options register --alias and hand the credential to the client", () => {
+		const source = fs.readFileSync(
+			path.resolve(CATEGORY_DIR, "../api/content-command-support.ts"),
+			"utf8",
+		);
+		expect(source).toContain("authAliasOption()");
+		expect(source).toMatch(/alias: options\.alias/);
+		expect(source).toContain("credential: loaded");
+	});
+});

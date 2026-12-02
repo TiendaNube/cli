@@ -1,6 +1,6 @@
 {
 	"name": "@tiendanube/cli",
-	"version": "3.0.0",
+	"version": "3.1.0",
 	"description": "A command-line interface tool to interact with Nuvemshop/Tiendanube services.",
 	"main": "./dist/cli.js",
 	"scripts": {
@@ -48,13 +48,13 @@
 	"type": "module",
 	"dependencies": {
 		"@clack/prompts": "^1.5.1",
-		"basic-ftp": "^6.2.1",
+		"basic-ftp": "^6.2.4",
 		"chalk": "^5.6.2",
 		"chokidar": "^5.0.0",
 		"commander": "^14.0.3",
 		"lighthouse": "^13.4.0",
 		"proxy-agent": "^8.0.2",
-		"puppeteer": "^25.11.0",
+		"puppeteer": "^25.13.0",
 		"readdirp": "^5.0.0",
 		"update-notifier": "^7.3.1"
 	},
@@ -68,10 +68,10 @@
 		"@biomejs/biome": "1.8.3",
 		"@types/node": "^24.19.2",
 		"@types/update-notifier": "^6.0.8",
-		"@vitest/coverage-v8": "^4.1.11",
+		"@vitest/coverage-v8": "^4.1.12",
 		"husky": "^9.1.7",
 		"tsup": "^8.3.5",
 		"typescript": "^6.0.2",
-		"vitest": "^4.1.11"
+		"vitest": "^4.1.12"
 	}
 }

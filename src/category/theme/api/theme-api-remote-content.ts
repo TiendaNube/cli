@@ -1,4 +1,5 @@
-import { type ThemeApiClient, mapPool } from "./theme-api-client";
+import { mapPool } from "../../../api/public-api-client";
+import type { ThemeApiClient } from "./theme-api-client";
 import {
 	THEME_API_MAX_PARALLEL,
 	THEME_API_PULL_PAGE_SIZE,
